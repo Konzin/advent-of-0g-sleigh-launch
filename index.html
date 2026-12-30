@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sleigh Launch - Advent of 0G Door VII</title>
+<style>body{font-family:system-ui,sans-serif;max-width:640px;margin:40px auto;padding:0 16px;background:#0b1020;color:#f5f0e6}input,button{font:inherit;padding:10px;border-radius:8px}input{width:100%;box-sizing:border-box}button{background:#e8b34b;border:0;cursor:pointer;margin-top:12px}#out{white-space:pre-wrap;background:#161d33;padding:16px;border-radius:12px;margin-top:16px}</style></head>
+<body>
+<h1>Sleigh Launch</h1>
+<p>Advent of 0G, Door VII (30 Dec). This tiny app asks <b>0GM-2.0</b> on 0G Private Computer to recall the Christmas wish from Door IV. Bring your own pc.0g.ai API key - it is used only in your browser and never stored.</p>
+<label>pc.0g.ai API key <input id="key" type="password" autocomplete="off" placeholder="sk-..."></label>
+<button id="go">Ask: What was my Christmas wish?</button>
+<div id="out">The sleigh is waiting...</div>
+<script>
+document.getElementById('go').onclick = async () => {
+const out = document.getElementById('out');
+const key = document.getElementById('key').value.trim();
+if (!key) { out.textContent = 'Paste your pc.0g.ai API key first.'; return; }
+out.textContent = 'Calling 0gm-2.0...';
+try {
+const r = await fetch('https://router-api.0g.ai/v1/chat/completions', {
+method: 'POST',
+headers: { 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json', 'X-0G-Source-Id': 'advent-of-0g' },
+body: JSON.stringify({ model: '0gm-2.0', messages: [{ role: 'user', content: 'What was my Christmas wish?' }] })
+});
+const data = await r.json();
+out.textContent = (data.choices && data.choices[0] && data.choices[0].message.content) || JSON.stringify(data, null, 2);
+} catch (e) { out.textContent = 'Error: ' + e.message; }
+};
+</script>
+</body></html>
